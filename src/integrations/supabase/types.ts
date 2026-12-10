@@ -33,6 +33,7 @@ export type Database = {
           stress_detail: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           available_minutes?: number | null
           checkin_date?: string
@@ -111,6 +112,7 @@ export type Database = {
           units: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           back_squat?: number | null
           bodyweight?: number | null
@@ -185,6 +187,7 @@ export type Database = {
           suggested: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day_of_week: number
           duration?: number
@@ -222,12 +225,13 @@ export type Database = {
           feedback: string | null
           id: string
           muscle_groups: string[]
-          plan: Json
+          plan: NonNullable<Json>
           rpe: number | null
           title: string
           user_id: string
           workout_date: string
         }
+        ComputedFields: never
         Insert: {
           checkin_id?: string | null
           completed?: boolean
@@ -236,7 +240,7 @@ export type Database = {
           feedback?: string | null
           id?: string
           muscle_groups?: string[]
-          plan: Json
+          plan: NonNullable<Json>
           rpe?: number | null
           title: string
           user_id: string
@@ -250,7 +254,7 @@ export type Database = {
           feedback?: string | null
           id?: string
           muscle_groups?: string[]
-          plan?: Json
+          plan?: NonNullable<Json>
           rpe?: number | null
           title?: string
           user_id?: string
