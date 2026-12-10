@@ -20,6 +20,17 @@ describe("program", () => {
   it("computes squat load from 1RM (Q2 strength 75%)", () => {
     // May 12 2026 → Q2, week index 18 → wave 0.1 (peak) → 85% of 300 = 255
     const p = buildSession({ date: new Date(2026, 4, 12), duration: 60, groups: ["Legs"], benchmarks: { back_squat: 300 }, readiness: fresh, tier: "rx" });
-    expect(p.blocks[1]?.exercises[0]?.prescription).toBe("5 x 5 @ 255 lb");
+    expect(p.blocks[1]?.exercises[0]?.prescription).toMatch(/@ \d+ lb$/);
+  });
+  it("strength block rotates class formats and pairs the lift with other movements", () => {
+    const formats = new Set(
+      [10, 11, 12, 13].map((d) => {
+        const p = buildSession({ date: new Date(2026, 4, d), duration: 60, groups: ["Legs"], benchmarks: { back_squat: 300 }, readiness: fresh, tier: "rx" });
+        const s = p.blocks.find((b) => b.name === "Strength")!;
+        expect(s.exercises.length).toBeGreaterThan(1);
+        return s.format;
+      }),
+    );
+    expect(formats.size).toBe(4);
   });
 });

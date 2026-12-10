@@ -252,31 +252,36 @@ export function buildSession(opts: {
   if (duration > 30 && focus !== "engine") {
     const chosen = leastRecent(STRENGTH_OPTIONS[focus], opts.recentTitles ?? [], wk, (x) => x.name);
     strengthName = chosen.name;
-    const ex: Ex = {
-      ...chosen,
-      reps: phase.sets,
-      pct: phase.pct,
-      cue: "Controlled technique; leave 2–3 reps in reserve",
-      rest: "2 min",
+    const [setCount, liftReps] = (phase.sets.match(/\d+/g) ?? ["5", "5"]).map(Number);
+    const style = STRENGTH_STYLES[((day) % STRENGTH_STYLES.length + STRENGTH_STYLES.length) % STRENGTH_STYLES.length]!;
+    const partners = STRENGTH_PARTNERS[focus];
+    const make = (e: Ex, boost = 0): PlanExercise =>
+      adaptExercise(
+        {
+          name: e.name,
+          prescription: loadFor(e, b, units, factor, tier, boost),
+          lift: e.lift,
+          requires: e.requires,
+          rest: e.rest ?? "",
+          cue: e.cue,
+        },
+        opts.equipment ?? [],
+        opts.experience,
+      );
+    const lift = (reps: string, boost: number): PlanExercise =>
+      make({ ...chosen, reps, pct: phase.pct, cue: "Controlled technique; leave 2–3 reps in reserve" }, boost);
+    const r = liftReps ?? 5;
+    const pieces: Record<string, PlanExercise[]> = {
+      "EMOM 20": [lift(`${Math.max(2, r - 2)} reps`, wave), ...partners.slice(0, 1).map((e) => make(e))],
+      "Every 2 min x 10": [lift(`${r} reps`, wave), ...partners.map((e) => make(e))],
+      "For time · 20 min cap": [lift(`${setCount ?? 5} rounds: ${r} reps`, wave - 0.1), ...partners.map((e) => make(e))],
+      "AMRAP 20": [lift(`${Math.max(3, r - 1)} reps`, wave - 0.15), ...partners.map((e) => make(e))],
     };
     blocks.push({
       name: "Strength",
-      format: `${phase.name} · ${phase.sets}`,
+      format: style,
       minutes: 20,
-      exercises: [
-        adaptExercise(
-          {
-            name: ex.name,
-            prescription: loadFor(ex, b, units, factor, tier, wave),
-            lift: ex.lift,
-            requires: ex.requires,
-            rest: "2 min",
-            cue: ex.cue,
-          },
-          opts.equipment ?? [],
-          opts.experience,
-        ),
-      ],
+      exercises: pieces[style] ?? [],
     });
   }
   blocks.push({
@@ -329,6 +334,27 @@ export function buildSession(opts: {
     cooldown: "5 min easy spin + stretch the muscles you trained.",
   };
 }
+
+// Box-class strength pieces rotate daily: the barbell lift is paired with functional movements.
+export const STRENGTH_STYLES = ["EMOM 20", "Every 2 min x 10", "For time · 20 min cap", "AMRAP 20"] as const;
+const STRENGTH_PARTNERS: Record<"lower" | "upper" | "oly" | "full", Ex[]> = {
+  lower: [
+    { name: "Walking lunges", reps: "10 steps", cue: "Knee kisses the floor" },
+    { name: "Box jumps", reps: "8", cue: "Step down, stay springy" },
+  ],
+  upper: [
+    { name: "Pull-ups", reps: "6", cue: "Chest to the bar" },
+    { name: "Push-ups", reps: "10", cue: "Body in one line" },
+  ],
+  oly: [
+    { name: "Box jumps", reps: "6", cue: "Step down, stay springy" },
+    { name: "Toes-to-bar", reps: "8", cue: "Ribs down" },
+  ],
+  full: [
+    { name: "Kettlebell swings", reps: "12", cue: "Snap the hips", rx: [53, 35] },
+    { name: "Burpees", reps: "8", cue: "Steady pace" },
+  ],
+};
 
 export function leastRecent<T>(
   items: T[],

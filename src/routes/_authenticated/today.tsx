@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Repeat2, Send, Timer, Copy } from "lucide-react";
+import { Repeat2, Send, Timer, Copy, RotateCcw } from "lucide-react";
 import { adjustWorkout } from "@/lib/coach.functions";
 import {
   useProfile,
@@ -462,6 +462,29 @@ function WorkoutView({
             {t(" Limitations applied: ")}
             {plan.limitations_applied}
           </p>
+        ),
+      )}
+      {t(
+        !w.completed && (
+          <Button
+            variant="outline"
+            className="mb-4 min-h-11"
+            disabled={busy}
+            onClick={async () => {
+              if (!window.confirm(t("Start today's workout over? Your logged weights and notes for this session will be cleared."))) return;
+              setBusy(true);
+              const { error } = await supabase.from("workouts").delete().eq("id", w.id).eq("user_id", profile.id);
+              setBusy(false);
+              if (error) toast.error(tError(error.message));
+              else {
+                toast.success(t("Workout cleared. Build a new one below."));
+                await onChange();
+              }
+            }}
+          >
+            <RotateCcw />
+            {t("Start over")}
+          </Button>
         ),
       )}
       {t(
